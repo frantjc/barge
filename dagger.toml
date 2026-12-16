@@ -3,7 +3,7 @@ source = "."
 main = true
 
 [modules.go]
-source = "github.com/frantjc/daggerverse/go@16db280eba06e531d3d83a9a13fc31deb9607da1"
+source = "github.com/frantjc/daggerverse/go@fc6c206a0d04a97f1a959384545b8211935df6a0"
 
 [modules.go.check]
 skip = ["test", "vulncheck"]
@@ -12,10 +12,10 @@ skip = ["test", "vulncheck"]
 gitignore = true
 
 [modules.mise]
-source = "github.com/frantjc/daggerverse/mise@16db280eba06e531d3d83a9a13fc31deb9607da1"
+source = "github.com/frantjc/daggerverse/mise@fc6c206a0d04a97f1a959384545b8211935df6a0"
 
 [modules.mise.settings]
 gitignore = true
 
 [modules.trivy]
-source = "github.com/frantjc/daggerverse/trivy@16db280eba06e531d3d83a9a13fc31deb9607da1"
+source = "github.com/frantjc/daggerverse/trivy@fc6c206a0d04a97f1a959384545b8211935df6a0"
