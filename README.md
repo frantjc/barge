@@ -2,6 +2,8 @@
 
 Barge copies Helm Charts between archives, releases, repositories, OCI registries, source code, and more.
 
+**See the [docs](docs/README.md) for how to install and use `barge`**: [`barge copy`](docs/copy.md), [`barge sync`](docs/sync.md), every [source and destination](docs/schemes.md) and [authentication](docs/authentication.md).
+
 ## use cases
 
 - You want to move your Charts from an old HTTP(S) Helm repository to a new OCI Helm registry.
