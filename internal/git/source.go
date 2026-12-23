@@ -377,13 +377,13 @@ func remoteAndPathFromURL(u *url.URL) (*url.URL, string) {
 		if trimmed := strings.TrimPrefix(after, "/"); trimmed != "" {
 			rel = trimmed
 		}
-	} else if u.Hostname() == "github.com" {
-		// For GitHub URLs without //, parse as owner/repo/subpath
+	} else {
+		// Without //, infer where the repository ends from the layout of
+		// well-known providers, e.g. github.com/<owner>/<repo>/<path>.
 		parts := strings.Split(strings.Trim(u.Path, "/"), "/")
-		if len(parts) > 2 {
-			// github.com/owner/repo/subpath... -> owner/repo is repo, rest is subpath
-			repoPath = "/" + strings.Join(parts[:2], "/")
-			rel = strings.Join(parts[2:], "/")
+		if n := repoSegments(u.Hostname(), parts); n > 0 && len(parts) > n {
+			repoPath = "/" + strings.Join(parts[:n], "/")
+			rel = strings.Join(parts[n:], "/")
 		}
 	}
 
