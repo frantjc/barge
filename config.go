@@ -10,7 +10,15 @@ var (
 )
 
 func AddFlags(fs *pflag.FlagSet) {
-	helm.AddFlags(fs)
+	hfs := pflag.NewFlagSet("helm", pflag.ContinueOnError)
+	helm.AddFlags(hfs)
+	hfs.VisitAll(func(f *pflag.Flag) {
+		// barge's own persistent --debug sets its log level. Helm's would
+		// replace it on every subcommand, and barge doesn't read helm.Debug.
+		if f.Name != "debug" {
+			fs.AddFlag(f)
+		}
+	})
 }
 
 func HelmSettings() *cli.EnvSettings {
