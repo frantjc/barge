@@ -34,11 +34,12 @@ func (d *destination) Sync(ctx context.Context, u *url.URL, namespace, _ string,
 		return fmt.Errorf("cannot sync to a file; try a directory")
 	}
 
+	target := filepath.Join(root, namespace, fmt.Sprintf("%s-%s.tgz", c.Name(), c.Metadata.Version))
 	if namespace != "" {
-		if err := os.MkdirAll(filepath.Join(root, namespace), 0755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
 			return err
 		}
 	}
 
-	return util.WriteChartToFile(c, filepath.Join(root, fmt.Sprintf("%s-%s.tgz", c.Name(), c.Metadata.Version)))
+	return util.WriteChartToFile(c, target)
 }

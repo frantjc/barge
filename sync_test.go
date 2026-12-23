@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/Masterminds/semver/v3"
@@ -50,6 +51,10 @@ func TestSyncDirectory(t *testing.T) {
 
 	require.NoError(t, barge.Sync(ctx, archiveSyncCfg.Name(), directoryURL.String()))
 
+	archiveName := fmt.Sprintf("%s-%s.tgz", archiveChart.Name(), archiveChart.Metadata.Version)
+	require.FileExists(t, filepath.Join(directoryURL.Path, archiveName))
+	require.FileExists(t, filepath.Join(directoryURL.Path, namespace, archiveName))
+
 	// Sync from directory into a new directory.
 	constraints, err := semver.NewConstraint(archiveChart.Metadata.Version)
 	require.NoError(t, err)
@@ -78,7 +83,10 @@ func TestSyncDirectory(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, directorySyncCfg.Close())
 
-	require.NoError(t, barge.Sync(ctx, directorySyncCfg.Name(), t.TempDir()))
+	dest := t.TempDir()
+	require.NoError(t, barge.Sync(ctx, directorySyncCfg.Name(), dest))
+	require.FileExists(t, filepath.Join(dest, archiveName))
+	require.FileExists(t, filepath.Join(dest, namespace, archiveName))
 }
 
 func TestSyncFile(t *testing.T) {
@@ -112,6 +120,10 @@ func TestSyncFile(t *testing.T) {
 
 	require.NoError(t, barge.Sync(ctx, archiveSyncCfg.Name(), fileURL.String()))
 
+	archiveName := fmt.Sprintf("%s-%s.tgz", archiveChart.Name(), archiveChart.Metadata.Version)
+	require.FileExists(t, filepath.Join(fileURL.Path, archiveName))
+	require.FileExists(t, filepath.Join(fileURL.Path, namespace, archiveName))
+
 	// Sync from file source into a new directory.
 	constraints, err := semver.NewConstraint(archiveChart.Metadata.Version)
 	require.NoError(t, err)
@@ -140,7 +152,10 @@ func TestSyncFile(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, fileSyncCfg.Close())
 
-	require.NoError(t, barge.Sync(ctx, fileSyncCfg.Name(), t.TempDir()))
+	dest := t.TempDir()
+	require.NoError(t, barge.Sync(ctx, fileSyncCfg.Name(), dest))
+	require.FileExists(t, filepath.Join(dest, archiveName))
+	require.FileExists(t, filepath.Join(dest, namespace, archiveName))
 }
 
 func TestSyncRepo(t *testing.T) {
