@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"net"
 	"net/url"
+	"strconv"
 	"testing"
 
 	"dagger.io/dagger"
@@ -45,7 +46,7 @@ func Chartmuseum(t testing.TB, dag *core.Query, env ...string) *url.URL {
 		_, err = chartmuseum.Stop(Context(t))
 		require.NoError(t, err)
 	})
-	rawChartmuseumURL := Endpoint(t, dag, chartmuseum, core.ServiceEndpointOpts{Scheme: "chartmuseum+http"})
+	rawChartmuseumURL := Endpoint(t, dag, chartmuseum, "chartmuseum+http")
 	chartmuseumURL, err := url.Parse(rawChartmuseumURL)
 	require.NoError(t, err)
 	return chartmuseumURL
@@ -65,7 +66,7 @@ func Distribution(t testing.TB, dag *core.Query) *url.URL {
 		_, err = distribution.Stop(Context(t))
 		require.NoError(t, err)
 	})
-	rawDistributionURL := Endpoint(t, dag, distribution, core.ServiceEndpointOpts{Scheme: "oci+http"})
+	rawDistributionURL := Endpoint(t, dag, distribution, "oci+http")
 	distributionURL, err := url.Parse(rawDistributionURL)
 	require.NoError(t, err)
 	return distributionURL
@@ -82,27 +83,40 @@ func Dag(t testing.TB) *core.Query {
 	return core.NewQuery(dag)
 }
 
-// Endpoint returns the host:port at which the Service can be reached both in and out of Dagger.
-func Endpoint(t testing.TB, dag *core.Query, svc *core.Service, opts ...core.ServiceEndpointOpts) string {
+// Endpoint returns the scheme://host:port at which the Service's first endpoint can be reached both in and out of Dagger.
+func Endpoint(t testing.TB, dag *core.Query, svc *core.Service, scheme string) string {
 	t.Helper()
 
 	ctx := Context(t)
 
+	names, err := svc.Endpoints(ctx)
+	require.NoError(t, err)
+	require.NotEmpty(t, names, "service has no endpoints")
+	name := names[0]
+
 	hostname, err := svc.Hostname(ctx)
 	require.NoError(t, err)
 
-	if _, err := net.DefaultResolver.LookupHost(ctx, hostname); err != nil {
-		svc, err = dag.Host().Tunnel(svc).Start(ctx)
+	var host string
+	if _, err := net.DefaultResolver.LookupHost(ctx, hostname); err == nil {
+		port, err := svc.EndpointByName(name).TCPPort(ctx)
+		require.NoError(t, err)
+
+		host = net.JoinHostPort(hostname, strconv.Itoa(port))
+	} else {
+		// Tunnel the endpoint to a free port on the host.
+		tunnel, err := dag.Host().Tunnel(
+			svc.WithEndpoint(name, svc.EndpointByName(name).WithTCPPort(0)),
+		).Start(ctx)
 		require.NoError(t, err)
 
 		t.Cleanup(func() {
-			_, err := svc.Stop(Context(t))
-			require.NoError(t, err)
+			require.NoError(t, tunnel.Stop(Context(t)))
 		})
+
+		host, err = tunnel.Address(ctx, name)
+		require.NoError(t, err)
 	}
 
-	endpoint, err := svc.Endpoint(ctx, opts...)
-	require.NoError(t, err)
-
-	return endpoint
+	return (&url.URL{Scheme: scheme, Host: host}).String()
 }

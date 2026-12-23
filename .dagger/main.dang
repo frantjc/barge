@@ -49,12 +49,20 @@ type BargeDev {
     goarch: String! = "",
     goos: String! = "",
   ): File! {
-    go(ws).build(
+    go(ws, gitignore: true).build(
       pkg: "./cmd/barge",
       ldflags: "-s -w -X main.version=" + version,
       goos: goos,
       goarch: goarch,
     )
+  }
+
+  """
+  Builds the barge binary.
+  """
+  build(ws: Workspace!): Void @check {
+    binary(ws).sync
+    null
   }
 
   """
