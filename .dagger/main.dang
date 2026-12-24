@@ -3,8 +3,9 @@ Development tasks for barge: testing, building and releasing.
 """
 type BargeDev {
   """
-  Runs the tests against a kwok cluster, plus the ACR and GHCR/GitHub tests
-  when their credentials are given.
+  Runs the tests, plus the ACR and GHCR/GitHub tests when their credentials
+  are given. Tests behind the dagger build tag start what they need, e.g. a
+  k3s cluster, through Dagger.
   """
   test(
     ws: Workspace!,
@@ -13,7 +14,7 @@ type BargeDev {
     acrName: String! = "",
     azureConfig: Directory,
   ): Void @check {
-    let tags = ["dagger", "examples", "kubernetes"]
+    let tags = ["dagger", "examples"]
     let tools = ["go", "helm"]
     if (azureConfig != null and acrName != "") {
       tools += ["azure-cli"]
@@ -32,7 +33,7 @@ type BargeDev {
         .withSecretVariable("GITHUB_TOKEN", githubToken)
         .withEnvVariable("GITHUB_REPOSITORY", githubRepo)
     }
-    let failure = go(ws, container: kwok.cluster.bind(ctr)).test(race: true, tags: tags).error
+    let failure = go(ws, container: ctr).test(race: true, tags: tags).error
     if (failure != null) {
       raise failure.message
     }

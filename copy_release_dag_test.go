@@ -1,4 +1,4 @@
-//go:build kubernetes
+//go:build dagger
 
 package barge_test
 
@@ -13,34 +13,28 @@ import (
 	_ "github.com/frantjc/barge/internal/release"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/client-go/kubernetes"
-	"k8s.io/client-go/tools/clientcmd"
 )
 
 func TestCopyRelease(t *testing.T) {
-	t.Parallel()
 	ctx := Context(t)
 
-	restCfg, err := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(
-		clientcmd.NewDefaultClientConfigLoadingRules(),
-		&clientcmd.ConfigOverrides{},
-	).ClientConfig()
-	require.NoError(t, err)
-
-	cli, err := kubernetes.NewForConfig(restCfg)
-	require.NoError(t, err)
+	kubeconfig := K3s(t, Dag(t))
+	// Helm's settings are global, so this test mustn't run in parallel with
+	// others that use them.
+	settings := barge.HelmSettings()
+	prev := settings.KubeConfig
+	settings.KubeConfig = kubeconfig
+	t.Cleanup(func() {
+		settings.KubeConfig = prev
+	})
 
 	_, archiveURL := Archive(t)
 	chart := filepath.Join(archiveURL.Host, archiveURL.Path)
 	release := "r" + uuid.NewString()
 	namespace := "r" + uuid.NewString()
 
-	create := Command(t, "helm", "upgrade", "--install", release, chart, "--namespace", namespace, "--create-namespace")
+	create := Command(t, "helm", "upgrade", "--install", release, chart, "--kubeconfig", kubeconfig, "--namespace", namespace, "--create-namespace")
 	require.NoError(t, create.Run())
-	t.Cleanup(func() {
-		require.NoError(t, cli.CoreV1().Namespaces().Delete(Context(t), namespace, metav1.DeleteOptions{}))
-	})
 
 	require.NoError(t, barge.Copy(ctx, fmt.Sprintf("release://%s?namespace=%s", release, namespace), t.TempDir()))
 }

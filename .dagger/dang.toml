@@ -19,9 +19,6 @@ source = "github.com/frantjc/daggerverse/go@d0e7ae08145284206d0a929c52171512abd1
 [imports.Dagger.modules.homebrew]
 source = "github.com/frantjc/daggerverse/homebrew@d0e7ae08145284206d0a929c52171512abd17ca8"
 
-[imports.Dagger.modules.kwok]
-source = "github.com/frantjc/daggerverse/kwok@d0e7ae08145284206d0a929c52171512abd17ca8"
-
 [imports.Dagger.modules.mise]
 source = "github.com/frantjc/daggerverse/mise@d0e7ae08145284206d0a929c52171512abd17ca8"
 
