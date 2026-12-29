@@ -1,4 +1,4 @@
-# `barge copy`
+# Copy
 
 ```sh
 barge copy <source> <destination>
@@ -7,7 +7,7 @@ barge cp <source> <destination>
 
 `barge copy` reads one chart from `<source>` and writes it to `<destination>`. Both are URLs; a URL with no scheme is a local path. See [sources and destinations](schemes.md) for every scheme.
 
-Quote URLs that contain `?`, or your shell may try to expand them.
+> Quote URLs that contain `?`, or your shell may try to expand them.
 
 ## Examples
 

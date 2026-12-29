@@ -1,4 +1,4 @@
-# `barge sync`
+# Sync
 
 ```sh
 barge sync <config> <destination>
