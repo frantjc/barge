@@ -1,4 +1,4 @@
-# barge docs
+# Barge
 
 Barge copies Helm Charts from one place to another. Every place is a URL whose scheme says what kind of place it is: `oci://`, `https://`, `repo://`, `release://`, `git+https://`, a local path and more.
 
@@ -19,8 +19,7 @@ brew install --cask frantjc/tap/barge
 With [mise](https://mise.jdx.dev):
 
 ```sh
-mise tool-alias set barge github:frantjc/barge
-mise use --global barge
+mise use --global github:frantjc/barge
 ```
 
 With Go:
@@ -39,13 +38,29 @@ barge --version
 
 ## Global flags
 
-| Flag | Description |
-| --- | --- |
-| `-d`, `--debug` | Log debug messages. |
-| `-q`, `--quiet` | Only log errors. |
-| `-v`, `--verbose` | Log more. Repeatable. `-v` turns on debug logs. |
-| `-h`, `--help` | Help for any command. |
-| `--version` | Print barge's version. |
+<!-- barge --help -->
+
+```
+Usage:
+  barge [command]
+
+Available Commands:
+  completion  Generate the autocompletion script for the specified shell
+  copy        Copy a chart from a source to a destination
+  help        Help about any command
+  sync        Copy the charts that a config lists to a destination
+
+Flags:
+  -d, --debug           Print debug logs
+  -h, --help            Help for barge
+  -q, --quiet           Minimize logs
+  -v, --verbose count   More verbose logging
+      --version         Version for barge
+
+Use "barge [command] --help" for more information about a command.
+```
+
+<!-- /barge --help -->
 
 Setting the `DEBUG` environment variable to anything also turns on debug logs. Debug logs say which [credential provider](authentication.md) barge used for each host.
 
@@ -59,7 +74,7 @@ Setting the `DEBUG` environment variable to anything also turns on debug logs. D
 | `--registry-config` | Credentials from `helm registry login`. |
 | `--kubeconfig`, `--kube-context`, `-n`/`--namespace`, ... | [`release://`](schemes.md#release) sources. |
 
-See `barge copy --help` for the full list.
+See [`barge copy`'s flags](copy.md#flags) for the full list.
 
 ## Retries
 

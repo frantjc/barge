@@ -67,6 +67,52 @@ type BargeDev {
   }
 
   """
+  doc with `cmd --help`, as ctr runs it, between the "<!-- cmd --help -->"
+  and "<!-- /cmd --help -->" markers in it. path names doc in errors.
+  """
+  let withHelp(path: String!, doc: String!, ctr: Container!, cmd: [String!]!): String! {
+    let start = `<!-- ${cmd.join(" ")} --help -->`
+    let end = `<!-- /${cmd.join(" ")} --help -->`
+
+    let head = doc.split(start, limit: 2)
+    if (head.length != 2) {
+      raise `${path} has no "${start}" marker`
+    }
+    let tail = head[1].split(end, limit: 2)
+    if (tail.length != 2) {
+      raise `${path} has no "${end}" marker after "${start}"`
+    }
+
+    let help = ctr.withExec(cmd + ["--help"]).stdout
+
+    head[0]! + start + "\n\n```\n" + help + "```\n\n" + end + tail[1]!
+  }
+
+  """
+  Writes `barge --help`, and that of each of its commands, run with HOME as
+  "~" so that defaults under it read as such, between their
+  "<!-- barge ... --help -->" and "<!-- /barge ... --help -->" markers in the
+  docs.
+  """
+  docs(ws: Workspace!): Changeset! @generate {
+    let readme = "docs/README.md"
+    let copy = "docs/copy.md"
+    let sync = "docs/sync.md"
+
+    let src = ws.directory("/", include: [readme, copy, sync])
+    let ctr = wolfi
+      .container
+      .withFile("/usr/local/bin/barge", binary(ws), permissions: 493)
+      .withEnvVariable("HOME", "~")
+
+    src
+      .withNewFile(readme, withHelp(readme, src.file(readme).contents, ctr, ["barge"]))
+      .withNewFile(copy, withHelp(copy, src.file(copy).contents, ctr, ["barge", "copy"]))
+      .withNewFile(sync, withHelp(sync, src.file(sync).contents, ctr, ["barge", "sync"]))
+      .changes(src)
+  }
+
+  """
   Creates a GitHub release for the latest tag with binaries for each
   supported platform, optionally publishing a Homebrew cask for it.
   """

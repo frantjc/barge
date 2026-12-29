@@ -40,7 +40,7 @@ Without `charts`, `url` is read as one chart, as with `barge copy`. With `charts
 
 `$VAR` and `${VAR}` in `url`, and in `<destination>`, are replaced with environment variables.
 
-An example config is at [`barge-sync.yml`](../barge-sync.yml).
+An example config is at [`barge-sync.yml`](https://github.com/frantjc/barge/blob/main/barge-sync.yml).
 
 ## Destinations
 
@@ -57,12 +57,45 @@ For `oci://`, `<chart>` is the name that the config gives the chart under `chart
 
 ## Flags
 
-| Flag | Description |
-| --- | --- |
-| `-c`, `--concurrency` | The most charts to sync at once. Defaults to the number of CPUs. |
-| `--fail-fast` | Stop at the first chart that fails to sync. Otherwise, barge syncs every chart it can and reports every failure at the end. |
+<!-- barge sync --help -->
 
-`barge sync` also takes the [global flags](README.md#global-flags) and [Helm's flags](README.md#helm-flags).
+```
+Copy the charts that a config lists to a destination
+
+Usage:
+  barge sync config dest [flags]
+
+Flags:
+      --burst-limit int                 client-side default throttling limit (default 100)
+  -c, --concurrency int                 Max number of concurrent syncs (default the number of CPUs)
+      --fail-fast                       Exit when the first source fails to sync
+      --kube-apiserver string           the address and the port for the Kubernetes API server
+      --kube-as-group stringArray       group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --kube-as-user string             username to impersonate for the operation
+      --kube-ca-file string             the certificate authority file for the Kubernetes API server connection
+      --kube-context string             name of the kubeconfig context to use
+      --kube-insecure-skip-tls-verify   if true, the Kubernetes API server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kube-tls-server-name string     server name to use for Kubernetes API server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --kube-token string               bearer token used for authentication
+      --kubeconfig string               path to the kubeconfig file
+  -n, --namespace string                namespace scope for this request
+      --qps float32                     queries per second used when communicating with the Kubernetes API, not including bursting
+      --registry-config string          path to the registry config file (default "~/.config/helm/registry/config.json")
+      --repository-cache string         path to the directory containing cached repository indexes (default "~/.cache/helm/repository")
+      --repository-config string        path to the file containing repository names and URLs (default "~/.config/helm/repositories.yaml")
+
+Global Flags:
+  -d, --debug           Print debug logs
+  -h, --help            Help for barge
+  -q, --quiet           Minimize logs
+  -v, --verbose count   More verbose logging
+```
+
+<!-- /barge sync --help -->
+
+Without `--fail-fast`, barge syncs every chart it can and reports every failure at the end.
+
+See [global flags](README.md#global-flags) and [Helm flags](README.md#helm-flags) for more about the flags that `barge sync` shares with `barge copy` and with `helm`.
 
 ## Example
 

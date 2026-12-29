@@ -78,6 +78,7 @@ func newCopy() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:           "copy src dest",
 		Aliases:       []string{"cp"},
+		Short:         "Copy a chart from a source to a destination",
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		Args:          cobra.ExactArgs(2),
@@ -94,6 +95,7 @@ func newSync() *cobra.Command {
 		syncOpts = new(barge.SyncOpts)
 		cmd      = &cobra.Command{
 			Use:           "sync config dest",
+			Short:         "Copy the charts that a config lists to a destination",
 			SilenceErrors: true,
 			SilenceUsage:  true,
 			Args:          cobra.ExactArgs(2),
@@ -103,7 +105,7 @@ func newSync() *cobra.Command {
 		}
 	)
 	cmd.Flags().BoolVar(&syncOpts.FailFast, "fail-fast", false, "Exit when the first source fails to sync")
-	cmd.Flags().IntVarP(&syncOpts.Concurrency, "concurrency", "c", 0, "Max number of concurrent syncs")
+	cmd.Flags().IntVarP(&syncOpts.Concurrency, "concurrency", "c", 0, "Max number of concurrent syncs (default the number of CPUs)")
 	barge.AddFlags(cmd.Flags())
 	return cmd
 }
