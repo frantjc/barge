@@ -2,6 +2,6 @@ min_version = "2026.12.9"
 
 [tools]
 azure-cli = "2.88.0"
-dagger = "1.0.0"
+dagger = "1.0.1"
 go = "1.27.5"
 helm = "4.2.0"
